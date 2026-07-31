@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de Viga Gerber de Concreto Armado - NBR 6118:2023</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
         body { font-family: 'Inter', sans-serif; }
         @media print {
             .no-print { display: none !important; }
@@ -17,14 +17,13 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Header / Navbar -->
     <header class="bg-slate-900 text-white shadow-md no-print">
         <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
                 <div class="bg-amber-500 text-slate-900 p-2 rounded-lg font-bold text-xl">VG</div>
                 <div>
                     <h1 class="font-bold text-xl leading-tight">Dimensionamento de Viga Gerber</h1>
-                    <p class="text-xs text-slate-400">Verificação e Detalhamento Estrutural — NBR 6118:2023</p>
+                    <p class="text-xs text-slate-400">Verificação e Detalhamento Estrutural — NBR 6118:2023 (Item 22.5.2)</p>
                 </div>
             </div>
             <div class="flex gap-2">
@@ -38,7 +37,7 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- Painel Lateral de Entradas / Controlo -->
+        <!-- Painel Lateral de Entradas / Controle -->
         <aside class="lg:col-span-4 bg-white p-5 rounded-xl shadow-sm border border-slate-200 no-print space-y-6">
             <h2 class="text-lg font-bold text-slate-900 border-b pb-2 flex items-center justify-between">
                 <span>Parâmetros do Projeto</span>
@@ -53,7 +52,7 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-700 mb-1">Vão Livre L (m)</label>
-                            <input type="number" id="inputL" value="5.0" step="0.1" min="1" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-amber-500 focus:border-amber-500">
+                            <input type="number" id="inputL" value="5.0" step="0.1" min="1" oninput="atualizarL0Default()" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-amber-500 focus:border-amber-500">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-700 mb-1">Largura b<sub>w</sub> (cm)</label>
@@ -75,12 +74,33 @@
                     </div>
                 </div>
 
-                <!-- Detalhe do Dente Gerber e Apoio -->
+                <!-- Estabilidade Lateral NBR 6118 Item 15.10 -->
                 <div class="space-y-3 pt-2 border-t">
-                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">2. Dente Gerber & Consolo</h3>
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex justify-between items-center">
+                        <span>2. Estabilidade Lateral (Item 15.10)</span>
+                    </h3>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 mb-1">Altura do Dente h<sub>d</sub> (cm)</label>
+                            <label class="block text-xs font-medium text-slate-700 mb-1" title="Comprimento do flange comprimido entre travamentos laterais">Comprimento &ell;<sub>0</sub> (m)</label>
+                            <input type="number" id="inputL0" value="5.0" step="0.1" min="0.5" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-amber-500 focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1" title="Coeficiente dependente da forma da viga">Seção / &beta;<sub>fl</sub></label>
+                            <select id="inputBetaFl" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-amber-500 focus:border-amber-500">
+                                <option value="0.12" selected>Retangular (&beta;fl = 0,12)</option>
+                                <option value="0.10">Seção I / T (&beta;fl = 0,10)</option>
+                                <option value="0.08">Caixão (&beta;fl = 0,08)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalhe do Dente Gerber e Consolo -->
+                <div class="space-y-3 pt-2 border-t">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">3. Dente Gerber & Consolo</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Altura Dente h<sub>d</sub> (cm)</label>
                             <input type="number" id="inputHd" value="22.5" step="0.5" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-amber-500 focus:border-amber-500">
                         </div>
                         <div>
@@ -100,7 +120,7 @@
 
                 <!-- Ações e Materiais -->
                 <div class="space-y-3 pt-2 border-t">
-                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">3. Ações e Materiais</h3>
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">4. Ações e Materiais</h3>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-700 mb-1">Carga Perman. g<sub>k</sub> (kN/m)</label>
@@ -121,11 +141,11 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-slate-700 mb-1">Fator &psi;<sub>2</sub> (Quasi-perm.)</label>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Fator de Carga &psi;<sub>2</sub></label>
                             <select id="inputPsi2" class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-sm focus:ring-amber-500 focus:border-amber-500">
-                                <option value="0.3" selected>0.30 (Residencial / Escritório)</option>
-                                <option value="0.4">0.40 (Comercial / Lojas)</option>
-                                <option value="0.6">0.60 (Depósitos / Bibliotecas)</option>
+                                <option value="0.3" selected>0.3 (Residencial/Escritório)</option>
+                                <option value="0.4">0.4 (Comercial/Lojas)</option>
+                                <option value="0.6">0.6 (Depósitos/Garagens)</option>
                             </select>
                         </div>
                     </div>
@@ -159,57 +179,130 @@
                     <span class="text-xs text-slate-400">kN.m</span>
                 </div>
                 <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-center">
-                    <span class="text-xs text-slate-500 block font-medium">Tracção Tirante (H<sub>sd</sub>)</span>
+                    <span class="text-xs text-slate-500 block font-medium">Tração Tirante (H<sub>sd</sub>)</span>
                     <span id="resHsd" class="text-xl font-extrabold text-emerald-600">0.00</span>
                     <span class="text-xs text-slate-400">kN</span>
                 </div>
             </div>
 
-            <!-- Card de Verificação de Flechas (ELS-DEF - NBR 6118:2023) -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
-                <div class="flex justify-between items-center border-b pb-2">
-                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                        Verificação de Flechas em Serviço (ELS-DEF — NBR 6118:2023)
-                    </h3>
-                    <span id="badgeFlecha" class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">OK — DENTRO DO LIMITE</span>
+            <!-- CARDS DE VERIFICAÇÃO NBR -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Verificação de Flechas (ELS-DEF) -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Deformação Limite (ELS-DEF)</span>
+                        <span id="statusFlecha" class="px-2 py-0.5 rounded text-xs font-bold">---</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-slate-500 block">Flecha Imediata (&delta;<sub>im</sub>):</span>
+                            <span id="resFlechaImed" class="font-bold text-slate-800">0.00 mm</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Flecha Total (&delta;<sub>tot</sub>):</span>
+                            <span id="resFlechaTot" class="font-bold text-slate-800">0.00 mm</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Limite Visual (L/250):</span>
+                            <span id="resFlechaLim250" class="font-medium text-slate-600">0.00 mm</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Limite Danos (L/350):</span>
+                            <span id="resFlechaLim350" class="font-medium text-slate-600">0.00 mm</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <span class="text-xs text-slate-500 block">Flecha Imed. Perm. (&delta;<sub>g,im</sub>)</span>
-                        <span id="resFlechaG" class="text-base font-bold text-slate-800">0.00 mm</span>
+
+                <!-- Verificação de Estabilidade Lateral NBR 15.10 -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Estabilidade Lateral (Item 15.10)</span>
+                        <span id="statusEstabilidade" class="px-2 py-0.5 rounded text-xs font-bold">---</span>
                     </div>
-                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <span class="text-xs text-slate-500 block">Flecha Imed. Acid. (&delta;<sub>q,im</sub>)</span>
-                        <span id="resFlechaQ" class="text-base font-bold text-slate-800">0.00 mm</span>
-                    </div>
-                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <span class="text-xs text-slate-500 block">Fluência (&delta;<sub>flu</sub>)</span>
-                        <span id="resFlechaFlu" class="text-base font-bold text-slate-800">0.00 mm</span>
-                    </div>
-                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                        <span class="text-xs text-slate-500 block">Flecha Total (&delta;<sub>tot</sub>)</span>
-                        <span id="resFlechaTot" class="text-base font-bold text-emerald-600">0.00 mm</span>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-slate-500 block">Largura Adotada (b<sub>w</sub>):</span>
+                            <span id="resBwAdotado" class="font-bold text-slate-800">0.0 cm</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Mín. por &ell;<sub>0</sub>/50:</span>
+                            <span id="resBwMinL0" class="font-bold text-slate-800">0.0 cm</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Mín. por &beta;<sub>fl</sub>&middot;h:</span>
+                            <span id="resBwMinBeta" class="font-bold text-slate-800">0.0 cm</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Largura Mínima Exigida:</span>
+                            <span id="resBwMinTotal" class="font-bold text-amber-600">0.0 cm</span>
+                        </div>
                     </div>
                 </div>
-                <div class="text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between pt-1 border-t border-slate-100 gap-1">
-                    <span>• Limite Aceitabilidade Visual (L/250): <strong id="resLimiteL250">20.0 mm</strong></span>
-                    <span>• Limite Danos Pós-Construção (L/350): <strong id="resLimiteL350">14.3 mm</strong> (&delta;<sub>pós</sub> = <strong id="resFlechaPos">0.0 mm</strong>)</span>
-                </div>
+
             </div>
 
-            <!-- Canvas de Desenho da Estrutura e Detalhamento -->
+            <!-- Canvas de Desenho da Estrutura e Detalhamento (Vista Longitudinal NBR 6118 Fig 22.6) -->
             <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
                     <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                         <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        Esquema Estrutural do Apoio Gerber e Consolo
+                        Vista Longitudinal — Modelo Biela-Tirante e Detalhamento Gerber (NBR 6118:2023 - Figura 22.6)
                     </h3>
-                    <span class="text-xs text-slate-400 italic">Cores das armaduras conforme tabela</span>
+                    <span class="text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Fiel à NBR 6118 Fig. 22.6</span>
                 </div>
                 <div class="w-full overflow-x-auto bg-slate-900 rounded-lg p-2 flex justify-center">
-                    <canvas id="gerberCanvas" width="750" height="420" class="max-w-full h-auto bg-slate-900"></canvas>
+                    <canvas id="gerberCanvas" width="760" height="440" class="max-w-full h-auto bg-slate-900"></canvas>
                 </div>
+            </div>
+
+            <!-- Canvas de Seção Transversal da Viga e Dente Gerber -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+                        Seções Transversais — Detalhamento das Armaduras e Cobrimento (Seções A-A e B-B)
+                    </h3>
+                    <span class="text-xs text-amber-600 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Arranjo de Aço & Cobrimento</span>
+                </div>
+                <div class="w-full overflow-x-auto bg-slate-900 rounded-lg p-2 flex justify-center">
+                    <canvas id="secaoCanvas" width="760" height="380" class="max-w-full h-auto bg-slate-900"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabela Comercial de Referência de Aço -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2 no-print">
+                <details class="group">
+                    <summary class="flex justify-between items-center font-bold text-slate-800 text-xs cursor-pointer select-none">
+                        <span>Tabela 1-2: Diâmetros de Armaduras Comerciais (Referência de Cálculo)</span>
+                        <span class="text-amber-500 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full text-[11px] text-center text-slate-600 border border-slate-200 rounded">
+                            <thead class="bg-slate-100 text-slate-800 font-bold border-b">
+                                <tr>
+                                    <th class="py-1 px-2 border-r">Bitola (&Phi; mm)</th>
+                                    <th class="py-1 px-2 border-r">Área Seção (cm²)</th>
+                                    <th class="py-1 px-2 border-r">Massa Linear (kg/m)</th>
+                                    <th class="py-1 px-2">Perímetro (cm)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr><td class="py-1 border-r font-medium">3,2</td><td class="border-r">0,080</td><td class="border-r">0,063</td><td>1,00</td></tr>
+                                <tr><td class="py-1 border-r font-medium">4,0</td><td class="border-r">0,125</td><td class="border-r">0,100</td><td>1,25</td></tr>
+                                <tr><td class="py-1 border-r font-medium">5,0</td><td class="border-r">0,200</td><td class="border-r">0,160</td><td>1,60</td></tr>
+                                <tr><td class="py-1 border-r font-medium">6,3 (1/4")</td><td class="border-r">0,315</td><td class="border-r">0,250</td><td>2,00</td></tr>
+                                <tr><td class="py-1 border-r font-medium">8,0</td><td class="border-r">0,500</td><td class="border-r">0,400</td><td>2,50</td></tr>
+                                <tr><td class="py-1 border-r font-medium">10,0 (3/8")</td><td class="border-r">0,800</td><td class="border-r">0,630</td><td>3,15</td></tr>
+                                <tr><td class="py-1 border-r font-medium">12,5 (1/2")</td><td class="border-r">1,250</td><td class="border-r">1,000</td><td>4,00</td></tr>
+                                <tr><td class="py-1 border-r font-medium">16,0 (5/8")</td><td class="border-r">2,000</td><td class="border-r">1,600</td><td>5,00</td></tr>
+                                <tr><td class="py-1 border-r font-medium">20,0</td><td class="border-r">3,150</td><td class="border-r">2,500</td><td>6,30</td></tr>
+                                <tr><td class="py-1 border-r font-medium">25,0 (1")</td><td class="border-r">5,000</td><td class="border-r">4,000</td><td>8,00</td></tr>
+                                <tr><td class="py-1 border-r font-medium">32,0</td><td class="border-r">8,000</td><td class="border-r">6,300</td><td>10,00</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
             </div>
 
             <!-- Tabela de Quantitativos de Materiais -->
@@ -243,14 +336,14 @@
                                 <th class="px-3 py-2">Posição</th>
                                 <th class="px-3 py-2">Função</th>
                                 <th class="px-3 py-2">Bitola (&Phi;)</th>
+                                <th class="px-3 py-2">Massa (kg/m)</th>
                                 <th class="px-3 py-2">Qtd/Elem</th>
                                 <th class="px-3 py-2">Comp. (cm)</th>
-                                <th class="px-3 py-2">Massa (kg/m)</th>
                                 <th class="px-3 py-2">Peso Tot (kg)</th>
                             </tr>
                         </thead>
                         <tbody id="tabelaAcoBody" class="divide-y divide-slate-200">
-                            <!-- Preenchido via JavaScript -->
+                            <!-- Preenchido via JS -->
                         </tbody>
                         <tfoot class="bg-slate-50 font-bold border-t">
                             <tr>
@@ -262,78 +355,44 @@
                 </div>
             </div>
 
-            <!-- Tabela Referência de Aço Incorporada -->
-            <details class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-xs">
-                <summary class="font-bold text-slate-800 cursor-pointer flex justify-between items-center">
-                    <span>Tabela 1-2: Diâmetros de Armaduras Comerciais (Utilizada nos Cálculos)</span>
-                    <span class="text-amber-600 font-normal hover:underline">Ver Tabela Nominal ▼</span>
-                </summary>
-                <div class="mt-3 overflow-x-auto">
-                    <table class="w-full text-center border-collapse border border-slate-200">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-700 font-semibold border-b">
-                                <th colspan="2" class="p-1 border-r border-slate-200">Bitolas em mm</th>
-                                <th colspan="3" class="p-1">Valor Nominal para Cálculo</th>
-                            </tr>
-                            <tr class="bg-slate-50 text-slate-600 border-b">
-                                <th class="p-1 border-r border-slate-200">Fios</th>
-                                <th class="p-1 border-r border-slate-200">Barras</th>
-                                <th class="p-1 border-r border-slate-200">Área Seção (cm²)</th>
-                                <th class="p-1 border-r border-slate-200">Massa Linear (kg/m)</th>
-                                <th class="p-1">Perímetro (cm)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 text-slate-700">
-                            <tr><td class="p-1 border-r">3,2</td><td class="p-1 border-r">—</td><td class="p-1 border-r">0,080</td><td class="p-1 border-r">0,063</td><td class="p-1">1,00</td></tr>
-                            <tr><td class="p-1 border-r">4,0</td><td class="p-1 border-r">—</td><td class="p-1 border-r">0,125</td><td class="p-1 border-r">0,100</td><td class="p-1">1,25</td></tr>
-                            <tr><td class="p-1 border-r">5,0</td><td class="p-1 border-r">5,0</td><td class="p-1 border-r">0,200</td><td class="p-1 border-r">0,160</td><td class="p-1">1,60</td></tr>
-                            <tr class="bg-amber-50/50"><td class="p-1 border-r">6,3</td><td class="p-1 border-r">6,3 (1/4")</td><td class="p-1 border-r font-medium">0,315</td><td class="p-1 border-r font-medium">0,250</td><td class="p-1">2,00</td></tr>
-                            <tr class="bg-amber-50/50"><td class="p-1 border-r">8,0</td><td class="p-1 border-r">8,0</td><td class="p-1 border-r font-medium">0,500</td><td class="p-1 border-r font-medium">0,400</td><td class="p-1">2,50</td></tr>
-                            <tr class="bg-amber-50/50"><td class="p-1 border-r">10,0</td><td class="p-1 border-r">10,0 (3/8")</td><td class="p-1 border-r font-medium">0,800</td><td class="p-1 border-r font-medium">0,630</td><td class="p-1">3,15</td></tr>
-                            <tr class="bg-amber-50/50"><td class="p-1 border-r">12,5</td><td class="p-1 border-r">12,5 (1/2")</td><td class="p-1 border-r font-medium">1,250</td><td class="p-1 border-r font-medium">1,000</td><td class="p-1">4,00</td></tr>
-                            <tr class="bg-amber-50/50"><td class="p-1 border-r">—</td><td class="p-1 border-r">16,0 (5/8")</td><td class="p-1 border-r font-medium">2,000</td><td class="p-1 border-r font-medium">1,600</td><td class="p-1">5,00</td></tr>
-                            <tr class="bg-amber-50/50"><td class="p-1 border-r">—</td><td class="p-1 border-r">20,0</td><td class="p-1 border-r font-medium">3,150</td><td class="p-1 border-r font-medium">2,500</td><td class="p-1">6,30</td></tr>
-                            <tr><td class="p-1 border-r">—</td><td class="p-1 border-r">25,0 (1")</td><td class="p-1 border-r">5,000</td><td class="p-1 border-r">4,000</td><td class="p-1">8,00</td></tr>
-                            <tr><td class="p-1 border-r">—</td><td class="p-1 border-r">32,0</td><td class="p-1 border-r">8,000</td><td class="p-1 border-r">6,300</td><td class="p-1">10,00</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </details>
-
-            <!-- Memorial Detalhado em Texto -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-3">
-                <h3 class="font-bold text-slate-900 border-b pb-2">Notas e Verificações NBR 6118:2023</h3>
-                <div id="memorialTexto" class="text-xs text-slate-600 space-y-2 leading-relaxed">
-                    <!-- Preenchido via JS -->
-                </div>
-            </div>
-
         </section>
     </main>
 
-    <!-- Script de Cálculo e Renderização no Canvas -->
+    <!-- Script de Cálculo e Renderização dos Desenhos no Canvas -->
     <script>
-        // Tabela 1-2: Diâmetros de armaduras comerciais (Valores Nominais)
-        const TABELA_ACO = {
-            3.2:  { area: 0.080, massa: 0.063, perimetro: 1.00, label: "3.2 mm" },
-            4.0:  { area: 0.125, massa: 0.100, perimetro: 1.25, label: "4.0 mm" },
-            5.0:  { area: 0.200, massa: 0.160, perimetro: 1.60, label: "5.0 mm" },
-            6.3:  { area: 0.315, massa: 0.250, perimetro: 2.00, label: "6.3 mm (1/4\")" },
-            8.0:  { area: 0.500, massa: 0.400, perimetro: 2.50, label: "8.0 mm" },
-            10.0: { area: 0.800, massa: 0.630, perimetro: 3.15, label: "10.0 mm (3/8\")" },
-            12.5: { area: 1.250, massa: 1.000, perimetro: 4.00, label: "12.5 mm (1/2\")" },
-            16.0: { area: 2.000, massa: 1.600, perimetro: 5.00, label: "16.0 mm (5/8\")" },
-            20.0: { area: 3.150, massa: 2.500, perimetro: 6.30, label: "20.0 mm" },
-            25.0: { area: 5.000, massa: 4.000, perimetro: 8.00, label: "25.0 mm (1\")" },
-            32.0: { area: 8.000, massa: 6.300, perimetro: 10.00, label: "32.0 mm" }
-        };
+        const TABELA_ACO = [
+            { bitola: 3.2, area: 0.080, massa: 0.063, perimetro: 1.00 },
+            { bitola: 4.0, area: 0.125, massa: 0.100, perimetro: 1.25 },
+            { bitola: 5.0, area: 0.200, massa: 0.160, perimetro: 1.60 },
+            { bitola: 6.3, area: 0.315, massa: 0.250, perimetro: 2.00 },
+            { bitola: 8.0, area: 0.500, massa: 0.400, perimetro: 2.50 },
+            { bitola: 10.0, area: 0.800, massa: 0.630, perimetro: 3.15 },
+            { bitola: 12.5, area: 1.250, massa: 1.000, perimetro: 4.00 },
+            { bitola: 16.0, area: 2.000, massa: 1.600, perimetro: 5.00 },
+            { bitola: 20.0, area: 3.150, massa: 2.500, perimetro: 6.30 },
+            { bitola: 25.0, area: 5.000, massa: 4.000, perimetro: 8.00 },
+            { bitola: 32.0, area: 8.000, massa: 6.300, perimetro: 10.00 }
+        ];
+
+        function getAcoInfo(bitola) {
+            return TABELA_ACO.find(a => Math.abs(a.bitola - bitola) < 0.2) || { area: Math.PI * Math.pow(bitola/20, 2), massa: 0.00617 * Math.pow(bitola, 2), perimetro: Math.PI * bitola / 10 };
+        }
+
+        function atualizarL0Default() {
+            const L = document.getElementById('inputL').value;
+            const inputL0 = document.getElementById('inputL0');
+            if (inputL0) {
+                inputL0.value = L;
+            }
+        }
 
         function calcular() {
-            // LER ENTRADAS
             const L = parseFloat(document.getElementById('inputL').value); // m
             const bw = parseFloat(document.getElementById('inputBw').value); // cm
             const h = parseFloat(document.getElementById('inputH').value); // cm
             const cnom = parseFloat(document.getElementById('inputCnom').value) / 10; // cm
+            const L0 = parseFloat(document.getElementById('inputL0').value); // m (NBR 15.10)
+            const betaFl = parseFloat(document.getElementById('inputBetaFl').value); // NBR 15.10
             const hd = parseFloat(document.getElementById('inputHd').value); // cm
             const a = parseFloat(document.getElementById('inputA').value); // cm
             const ak = parseFloat(document.getElementById('inputAk').value); // cm
@@ -341,11 +400,10 @@
             const gk = parseFloat(document.getElementById('inputGk').value); // kN/m
             const qk = parseFloat(document.getElementById('inputQk').value); // kN/m
             const fck = parseFloat(document.getElementById('inputFck').value); // MPa
-            const psi2 = parseFloat(document.getElementById('inputPsi2') ? document.getElementById('inputPsi2').value : 0.3);
+            const psi2 = parseFloat(document.getElementById('inputPsi2').value);
 
             // 1. CARGAS E ESFORÇOS (ELU)
             const pesoProprio = (bw / 100) * (h / 100) * 25; // kN/m
-            const q_total_k = pesoProprio + gk + qk; // kN/m
             const qd = (1.4 * (pesoProprio + gk)) + (1.4 * qk); // kN/m
 
             const Vsd = (qd * L) / 2; // kN
@@ -357,153 +415,165 @@
             document.getElementById('resMsd').innerText = Msd.toFixed(2);
             document.getElementById('resHsd').innerText = Hsd.toFixed(2);
 
-            // 2. DIMENSIONAMENTO À FLEXÃO (VIGA)
-            const d = h - cnom - 0.8 - 0.7; // altura útil aprox (cm)
-            const fcd = fck / 1.4; // MPa = kN/cm² / 10
+            // 2. DIMENSIONAMENTO À FLEXÃO E DEFINIÇÃO DE ARRANJO NBR 6118
+            const fcd = fck / 1.4; // MPa
             const fyd = 500 / 1.15; // MPa = 43.48 kN/cm²
 
-            // Kz simplificado para flexão pura
-            const K_flex = (Msd * 100) / (bw * Math.pow(d, 2) * (fcd / 10));
+            // Estimativa de altura útil d_est
+            let d = h - cnom - 1.0 - 0.8; // d estimado em cm
             let z = d * 0.9;
-            if (K_flex > 0.25) {
-                z = d * 0.82;
+            let As_flex = (Msd * 100) / (z * (fyd / 10)); // cm²
+
+            // Escolha da Bitola N1
+            let bitolaN1 = 16.0;
+            let infoN1 = getAcoInfo(bitolaN1);
+            let nN1 = Math.ceil(As_flex / infoN1.area);
+            if (nN1 < 2) {
+                bitolaN1 = 12.5;
+                infoN1 = getAcoInfo(bitolaN1);
+                nN1 = Math.max(2, Math.ceil(As_flex / infoN1.area));
+            } else if (nN1 > 8) {
+                bitolaN1 = 20.0;
+                infoN1 = getAcoInfo(bitolaN1);
+                nN1 = Math.max(2, Math.ceil(As_flex / infoN1.area));
             }
+            const As_ef = nN1 * infoN1.area;
 
-            const As_flex = (Msd * 100) / (z * (fyd / 10)); // cm²
+            // Espaçamentos NBR 6118 Item 18.2.2
+            const phiN1_cm = bitolaN1 / 10; // cm
+            const phiEstribo_cm = 0.63; // cm
+            const ah_min = Math.max(2.0, phiN1_cm, 2.28); // cm (NBR 6118: max(20mm, phi, 1.2*d_brita=22.8mm))
+            const av_min = Math.max(2.0, phiN1_cm, 1.9);  // cm (NBR 6118: max(20mm, phi, d_brita=19mm))
+            
+            // Largura útil interna dos estribos
+            const bw_util = bw - (2 * cnom) - (2 * phiEstribo_cm);
+            const nMaxFiada1 = Math.max(2, Math.floor((bw_util + ah_min) / (phiN1_cm + ah_min)));
 
-            // Seleção de bitola N1 (flexão) com base na tabela comercial fornecida
-            let phiN1 = 16.0;
-            if (As_flex <= 2 * TABELA_ACO[12.5].area) phiN1 = 12.5;
-            else if (As_flex <= 4 * TABELA_ACO[16.0].area) phiN1 = 16.0;
-            else if (As_flex <= 4 * TABELA_ACO[20.0].area) phiN1 = 20.0;
-            else phiN1 = 25.0;
+            let nFiada1 = Math.min(nN1, nMaxFiada1);
+            let nFiada2 = nN1 > nMaxFiada1 ? nN1 - nMaxFiada1 : 0;
 
-            let nN1 = Math.max(2, Math.ceil(As_flex / TABELA_ACO[phiN1].area));
-            const As_adotada = nN1 * TABELA_ACO[phiN1].area; // cm²
+            // Altura útil real d considerando o CG da armadura (1ª e 2ª fiadas)
+            const y1 = cnom + phiEstribo_cm + (phiN1_cm / 2);
+            const y2 = y1 + phiN1_cm + av_min;
+            const y_cg = nFiada2 > 0 ? ((nFiada1 * y1) + (nFiada2 * y2)) / nN1 : y1;
+            d = h - y_cg; // cm altura útil real corrigida
 
-            // 3. DIMENSIONAMENTO DO DENTE GERBER (Bielas e Tirantes - NBR 6118 Cap 22)
+            // 3. DIMENSIONAMENTO DO DENTE GERBER (NBR 6118 Cap 22.5.2)
             const dd = hd - cnom - 0.8; // cm
             const Ast_dente = (1 / (fyd / 10)) * (Vsd * (a / dd) + Hsd); // cm²
 
-            // Tirante horizontal dente (N4) - Laços fechados
-            let phiN4 = 10.0;
-            let nN4 = Math.max(2, Math.ceil(Ast_dente / TABELA_ACO[phiN4].area));
+            // Tirante horizontal dente (N4)
+            const infoN4 = getAcoInfo(10.0);
+            let nN4 = Math.max(2, Math.ceil(Ast_dente / infoN4.area));
 
-            // Estribo de suspensão na reentrância (N5) - Duplos em 8.0 mm
+            // Estribo de suspensão na reentrância (N5)
+            const infoN5 = getAcoInfo(8.0);
             const Ass_susp = Vsd / (fyd / 10); // cm²
-            let phiN5 = 8.0;
-            let nN5 = Math.max(3, Math.ceil(Ass_susp / (2 * TABELA_ACO[phiN5].area)));
+            let nN5 = Math.max(3, Math.ceil(Ass_susp / (2 * infoN5.area))); // duplos
 
-            // Estribo viga principal (N3) - Bitola 6.3 mm (1/4")
-            let phiN3 = 6.3;
+            // Estribo viga principal (N3)
+            const infoN3 = getAcoInfo(6.3);
             const nEstribosViga = Math.ceil((L * 100) / 15);
 
-            // 3.1. VERIFICAÇÃO DE FLECHA / ELS-DEF (NBR 6118:2023 Item 17.3.2)
-            const Eci = 5600 * Math.sqrt(fck); // MPa
-            const alpha_i = Math.min(1.0, 0.8 + 0.2 * (fck / 80));
-            const Ecs = alpha_i * Eci; // MPa
-            const Es = 210000; // MPa
-            const n_mod = Es / Ecs;
+            // 4. VERIFICAÇÃO DA ESTABILIDADE LATERAL (NBR 6118 Item 15.10)
+            const bw_min_l0 = (L0 * 100) / 50;
+            const bw_min_beta = betaFl * h;
+            const bw_min_req = Math.max(bw_min_l0, bw_min_beta);
 
-            // Inércia da Seção Bruta Ic e Momento de Fissuração Mcr
-            const Ic = (bw * Math.pow(h, 3)) / 12; // cm4
-            const yt = h / 2; // cm
-            const fctm = 0.3 * Math.pow(fck, 2/3); // MPa
-            const fct_fl = 1.5 * fctm; // MPa
-            const Mcr = (fct_fl / 10 * Ic) / yt / 100; // kN.m
+            const passaEstabilidade = bw >= bw_min_req;
 
-            // Inércia no Estádio II usando a área exata da bitola escolhida
-            const xII = (-n_mod * As_adotada + Math.sqrt(Math.pow(n_mod * As_adotada, 2) + 2 * bw * n_mod * As_adotada * d)) / bw; // cm
-            const III = (bw * Math.pow(xII, 3)) / 3 + n_mod * As_adotada * Math.pow(d - xII, 2); // cm4
+            document.getElementById('resBwAdotado').innerText = bw.toFixed(1) + " cm";
+            document.getElementById('resBwMinL0').innerText = bw_min_l0.toFixed(1) + " cm";
+            document.getElementById('resBwMinBeta').innerText = bw_min_beta.toFixed(1) + " cm";
+            document.getElementById('resBwMinTotal').innerText = bw_min_req.toFixed(1) + " cm";
 
-            // Função para Inércia Equivalente de Branson
-            function getIeq(Ma) {
-                if (Ma <= Mcr) return Ic;
-                const ratio = Math.pow(Mcr / Ma, 3);
-                const Ieq = ratio * Ic + (1 - ratio) * III;
-                return Math.min(Ic, Ieq);
-            }
-
-            // Momentos Fletores em Serviço (ELS)
-            const q_perm = pesoProprio + gk; // kN/m
-            const q_qp = q_perm + (psi2 * qk); // kN/m
-            const q_rara = q_perm + qk; // kN/m
-
-            const Mg = (q_perm * Math.pow(L, 2)) / 8; // kN.m
-            const Mqp = (q_qp * Math.pow(L, 2)) / 8; // kN.m
-            const Mrara = (q_rara * Math.pow(L, 2)) / 8; // kN.m
-
-            // Inércias Equivalentes
-            const Ieq_g = getIeq(Mg);
-            const Ieq_qp = getIeq(Mqp);
-            const Ieq_rara = getIeq(Mrara);
-
-            // Flechas Imediatas (mm)
-            const calcFlechaIm = (q_kNm, Ieq) => {
-                const q_cm = q_kNm / 100;
-                const L_cm = L * 100;
-                const E_cm2 = Ecs / 10;
-                return ((5 / 384) * (q_cm * Math.pow(L_cm, 4)) / (E_cm2 * Ieq)) * 10; // mm
-            };
-
-            const delta_g_im = calcFlechaIm(q_perm, Ieq_g);
-            const delta_rara_im = calcFlechaIm(q_rara, Ieq_rara);
-            const delta_q_im = Math.max(0, delta_rara_im - delta_g_im);
-            const delta_qp_im = calcFlechaIm(q_qp, Ieq_qp);
-
-            // Fluência
-            const delta_xi = 1.32;
-            const rho_prime = 0;
-            const alpha_f = delta_xi / (1 + 50 * rho_prime);
-            const delta_flu = alpha_f * delta_qp_im; // mm
-
-            // Flechas Totais e Pós-construção
-            const delta_tot = delta_rara_im + delta_flu; // mm
-            const delta_pos = delta_flu + delta_q_im; // mm
-
-            // Limites Normativos
-            const LimiteL250 = (L * 1000) / 250; // mm
-            const LimiteL350 = (L * 1000) / 350; // mm
-
-            // Atualização no DOM - ELS Flechas
-            document.getElementById('resFlechaG').innerText = delta_g_im.toFixed(2) + " mm";
-            document.getElementById('resFlechaQ').innerText = delta_q_im.toFixed(2) + " mm";
-            document.getElementById('resFlechaFlu').innerText = delta_flu.toFixed(2) + " mm";
-            document.getElementById('resFlechaTot').innerText = delta_tot.toFixed(2) + " mm";
-            document.getElementById('resLimiteL250').innerText = LimiteL250.toFixed(1) + " mm";
-            document.getElementById('resLimiteL350').innerText = LimiteL350.toFixed(1) + " mm";
-            document.getElementById('resFlechaPos').innerText = delta_pos.toFixed(2) + " mm";
-
-            const badgeFlecha = document.getElementById('badgeFlecha');
-            if (delta_tot <= LimiteL250 && delta_pos <= LimiteL350) {
-                badgeFlecha.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
-                badgeFlecha.innerText = "OK — DENTRO DOS LIMITES (ELS-DEF)";
+            const elStatusEstabilidade = document.getElementById('statusEstabilidade');
+            if (passaEstabilidade) {
+                elStatusEstabilidade.innerText = "ESTÁVEL";
+                elStatusEstabilidade.className = "px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
             } else {
-                badgeFlecha.className = "text-xs font-bold px-2 py-0.5 rounded bg-red-100 text-red-800";
-                badgeFlecha.innerText = "NÃO CUMPRE — REVISAR SEÇÃO OU AÇO";
+                elStatusEstabilidade.innerText = "INSTÁVEL";
+                elStatusEstabilidade.className = "px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 border border-red-300";
             }
 
-            // 4. QUANTITATIVOS DE MATERIAIS
+            // 5. CÁLCULO DE FLECHA (ELS-DEF NBR 6118)
+            const Eci = 5600 * Math.sqrt(fck); // MPa
+            const alpha_e = 0.85 + 0.0005 * fck;
+            const Ecs = alpha_e * Eci; // MPa
+
+            const Ic = (bw * Math.pow(h, 3)) / 12; // cm4
+            const fctm = 0.3 * Math.pow(fck, 2/3); // MPa
+            const fctk_inf = 0.7 * fctm; // MPa
+            const Wc = (bw * Math.pow(h, 2)) / 6; // cm³
+            const Mcr = (1.2 * (fctk_inf / 10) * Wc) / 100; // kN.m
+
+            const q_qp = (pesoProprio + gk) + (psi2 * qk);
+            const Ma = (q_qp * Math.pow(L, 2)) / 8; // kN.m
+
+            const n_mod = 210000 / Ecs;
+            const A_s_eq = As_ef;
+            const B_eq = bw;
+            const C_eq = -n_mod * A_s_eq;
+            const D_eq = -n_mod * A_s_eq * d;
+            
+            const xII = (-C_eq + Math.sqrt(Math.pow(C_eq, 2) - 2 * B_eq * D_eq)) / B_eq;
+            const III = (bw * Math.pow(xII, 3)) / 3 + n_mod * A_s_eq * Math.pow(d - xII, 2);
+
+            let Ieq = Ic;
+            if (Ma > Mcr) {
+                const ratio = Mcr / Ma;
+                const ratio3 = Math.pow(ratio, 3);
+                Ieq = ratio3 * Ic + (1 - ratio3) * III;
+                if (Ieq > Ic) Ieq = Ic;
+            }
+
+            const Ecs_kN_cm2 = Ecs / 10;
+            const flecha_imed_cm = (5 * (q_qp / 100) * Math.pow(L * 100, 4)) / (384 * Ecs_kN_cm2 * Ieq);
+            const flecha_imed_mm = flecha_imed_cm * 10;
+
+            const alpha_f = 1.32;
+            const flecha_tot_mm = flecha_imed_mm * (1 + alpha_f);
+
+            const lim_visual = (L * 1000) / 250;
+            const lim_danos = (L * 1000) / 350;
+
+            document.getElementById('resFlechaImed').innerText = flecha_imed_mm.toFixed(2) + " mm";
+            document.getElementById('resFlechaTot').innerText = flecha_tot_mm.toFixed(2) + " mm";
+            document.getElementById('resFlechaLim250').innerText = lim_visual.toFixed(1) + " mm";
+            document.getElementById('resFlechaLim350').innerText = lim_danos.toFixed(1) + " mm";
+
+            const elStatusFlecha = document.getElementById('statusFlecha');
+            if (flecha_tot_mm <= lim_visual) {
+                elStatusFlecha.innerText = "OK (ELS-DEF)";
+                elStatusFlecha.className = "px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+            } else {
+                elStatusFlecha.innerText = "EXCEDE L/250";
+                elStatusFlecha.className = "px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 border border-red-300";
+            }
+
+            // 6. QUANTITATIVOS & PESOS
             const volConcretoVal = (bw / 100) * (h / 100) * L;
             const areaFormaVal = (2 * (h / 100) * L) + ((bw / 100) * L);
 
             document.getElementById('volConcreto').innerText = volConcretoVal.toFixed(2) + " m³";
             document.getElementById('areaForma').innerText = areaFormaVal.toFixed(2) + " m²";
 
-            // Cálculo dos Comprimentos e Pesos Utilizando a TABELA_ACO (Valores Nominais)
-            const compN1 = Math.round((L * 100) + 40); // cm
-            const compN2 = Math.round((L * 100) + 20); // cm
-            const compN3 = Math.round(2 * (bw + h - 4 * cnom) + 15); // cm
-            const compN4 = Math.round(2 * (ak + hd) + 10); // cm
-            const compN5 = Math.round(2 * (bw + h) + 15); // cm
-            const compN6 = 65; // cm diagonal
+            const compN1 = Math.round((L * 100) + 40);
+            const compN2 = Math.round((L * 100) + 20);
+            const compN3 = Math.round(2 * (bw + h - 4 * cnom) + 15);
+            const compN4 = Math.round(2 * (ak + hd) + 10);
+            const compN5 = Math.round(2 * (bw + h) + 15);
+            const compN6 = 65;
 
-            const pesoN1 = nN1 * (compN1 / 100) * TABELA_ACO[phiN1].massa;
-            const pesoN2 = 2 * (compN2 / 100) * TABELA_ACO[10.0].massa;
-            const pesoN3 = nEstribosViga * (compN3 / 100) * TABELA_ACO[phiN3].massa;
-            const pesoN4 = nN4 * (compN4 / 100) * TABELA_ACO[phiN4].massa;
-            const pesoN5 = nN5 * (compN5 / 100) * TABELA_ACO[phiN5].massa;
-            const pesoN6 = 2 * (compN6 / 100) * TABELA_ACO[10.0].massa;
+            const infoN2 = getAcoInfo(10.0);
+            const infoN6 = getAcoInfo(10.0);
+
+            const pesoN1 = nN1 * (compN1 / 100) * infoN1.massa;
+            const pesoN2 = 2 * (compN2 / 100) * infoN2.massa;
+            const pesoN3 = nEstribosViga * (compN3 / 100) * infoN3.massa;
+            const pesoN4 = nN4 * (compN4 / 100) * infoN4.massa;
+            const pesoN5 = nN5 * (compN5 / 100) * infoN5.massa;
+            const pesoN6 = 2 * (compN6 / 100) * infoN6.massa;
 
             const pesoTotal = (pesoN1 + pesoN2 + pesoN3 + pesoN4 + pesoN5 + pesoN6) * 1.05;
 
@@ -511,259 +581,574 @@
                 <tr>
                     <td class="px-3 py-1.5 font-bold text-amber-600">N1</td>
                     <td class="px-3 py-1.5">Armadura Longitudinal Inf. (Flexão)</td>
-                    <td class="px-3 py-1.5">&Phi; ${TABELA_ACO[phiN1].label}</td>
+                    <td class="px-3 py-1.5">&Phi; ${bitolaN1.toFixed(1)} mm</td>
+                    <td class="px-3 py-1.5">${infoN1.massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5">${nN1}</td>
                     <td class="px-3 py-1.5">${compN1}</td>
-                    <td class="px-3 py-1.5 font-mono text-slate-500">${TABELA_ACO[phiN1].massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5 font-medium">${pesoN1.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td class="px-3 py-1.5 font-bold text-blue-600">N2</td>
                     <td class="px-3 py-1.5">Porta-Estribos Sup. (Montagem)</td>
-                    <td class="px-3 py-1.5">&Phi; ${TABELA_ACO[10.0].label}</td>
+                    <td class="px-3 py-1.5">&Phi; 10.0 mm</td>
+                    <td class="px-3 py-1.5">${infoN2.massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5">2</td>
                     <td class="px-3 py-1.5">${compN2}</td>
-                    <td class="px-3 py-1.5 font-mono text-slate-500">${TABELA_ACO[10.0].massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5 font-medium">${pesoN2.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td class="px-3 py-1.5 font-bold text-slate-600">N3</td>
                     <td class="px-3 py-1.5">Estribos Correntes Viga (&Phi;6.3 c/15)</td>
-                    <td class="px-3 py-1.5">&Phi; ${TABELA_ACO[6.3].label}</td>
+                    <td class="px-3 py-1.5">&Phi; 6.3 mm</td>
+                    <td class="px-3 py-1.5">${infoN3.massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5">${nEstribosViga}</td>
                     <td class="px-3 py-1.5">${compN3}</td>
-                    <td class="px-3 py-1.5 font-mono text-slate-500">${TABELA_ACO[6.3].massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5 font-medium">${pesoN3.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td class="px-3 py-1.5 font-bold text-emerald-600">N4</td>
-                    <td class="px-3 py-1.5">Tirantes Horizontais Dente Gerber</td>
-                    <td class="px-3 py-1.5">&Phi; ${TABELA_ACO[phiN4].label}</td>
+                    <td class="px-3 py-1.5">Tirantes Horizontais Dente Gerber (R<sub>Sd</sub>)</td>
+                    <td class="px-3 py-1.5">&Phi; 10.0 mm</td>
+                    <td class="px-3 py-1.5">${infoN4.massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5">${nN4}</td>
                     <td class="px-3 py-1.5">${compN4}</td>
-                    <td class="px-3 py-1.5 font-mono text-slate-500">${TABELA_ACO[phiN4].massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5 font-medium">${pesoN4.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td class="px-3 py-1.5 font-bold text-purple-600">N5</td>
-                    <td class="px-3 py-1.5">Estribos de Suspensão (Corte Reentrante)</td>
-                    <td class="px-3 py-1.5">&Phi; ${TABELA_ACO[phiN5].label}</td>
+                    <td class="px-3 py-1.5">Armadura de Suspensão (Canto Reentrante)</td>
+                    <td class="px-3 py-1.5">&Phi; 8.0 mm</td>
+                    <td class="px-3 py-1.5">${infoN5.massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5">${nN5}</td>
                     <td class="px-3 py-1.5">${compN5}</td>
-                    <td class="px-3 py-1.5 font-mono text-slate-500">${TABELA_ACO[phiN5].massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5 font-medium">${pesoN5.toFixed(2)}</td>
                 </tr>
                 <tr>
                     <td class="px-3 py-1.5 font-bold text-red-600">N6</td>
-                    <td class="px-3 py-1.5">Reforço Diagonal Canto Reentrante (45°)</td>
-                    <td class="px-3 py-1.5">&Phi; ${TABELA_ACO[10.0].label}</td>
+                    <td class="px-3 py-1.5">Reforço Diagonal 45° Canto Reentrante</td>
+                    <td class="px-3 py-1.5">&Phi; 10.0 mm</td>
+                    <td class="px-3 py-1.5">${infoN6.massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5">2</td>
                     <td class="px-3 py-1.5">${compN6}</td>
-                    <td class="px-3 py-1.5 font-mono text-slate-500">${TABELA_ACO[10.0].massa.toFixed(3)}</td>
                     <td class="px-3 py-1.5 font-medium">${pesoN6.toFixed(2)}</td>
                 </tr>
             `;
             document.getElementById('tabelaAcoBody').innerHTML = tabelaAcoHTML;
             document.getElementById('pesoAcoTotal').innerText = pesoTotal.toFixed(2) + " kg";
 
-            // TEXTO DO MEMORIAL
-            document.getElementById('memorialTexto').innerHTML = `
-                <p>• <strong>Cálculo de Área de Aço de Flexão:</strong> $A_{s,nec} = ${As_flex.toFixed(2)}\text{ cm}^2$. Adotado ${nN1}&Phi;${phiN1}mm ($A_{s,ef} = ${As_adotada.toFixed(2)}\text{ cm}^2$, considerando área nominal de ${TABELA_ACO[phiN1].area.toFixed(3)}\text{ cm}^2$/barra conforme Tabela 1-2).</p>
-                <p>• <strong>Dimensionamento Dente Gerber (NBR 6118 Cap. 22):</strong> $A_{st} = ${Ast_dente.toFixed(2)}\text{ cm}^2$. Adotado ${nN4} laços fechados N4 (&Phi;${phiN4}mm — ${TABELA_ACO[phiN4].area.toFixed(3)}\text{ cm}^2$/barra).</p>
-                <p>• <strong>Massa Linear dos Aços:</strong> Utilizados os coeficientes exatos da norma/tabela comercial (&Phi;6.3 = 0,250 kg/m; &Phi;8.0 = 0,400 kg/m; &Phi;10.0 = 0,630 kg/m; &Phi;12.5 = 1,000 kg/m; &Phi;16.0 = 1,600 kg/m; &Phi;20.0 = 2,500 kg/m; &Phi;25.0 = 4,000 kg/m).</p>
-                <p>• <strong>Verificação de Deformação ELS-DEF:</strong> $M_{cr} = ${Mcr.toFixed(2)}\text{ kN.m}$, $E_{cs} = ${Math.round(Ecs)}\text{ MPa}$. Flecha total final = <strong>${delta_tot.toFixed(2)}\text{ mm} \le ${LimiteL250.toFixed(1)}\text{ mm}$</strong> ($L/250$).</p>
-                <p>• <strong>Aparelho de Apoio:</strong> Placa de Neoprene Faturado com $150 \times 150 \times 15\text{ mm}$ disposta centralizada na junta do consolo.</p>
-            `;
+            // DESENHAR CANVAS CONFORME NBR 6118 FIGURA 22.6
+            desenharEstruturaNBR(L, bw, h, hd, a, ak, Lc, nN1, nN4, nN5, Vsd);
 
-            // DESENHAR CANVAS
-            desenharEstrutura(L, bw, h, hd, a, ak, Lc, nN1, nN4, nN5);
+            // DESENHAR SEÇÕES TRANSVERSAIS DA VIGA E DENTE GERBER
+            desenharSecaoTransversal(bw, h, hd, cnom, nN1, bitolaN1, nN4, nN5);
         }
 
-        function desenharEstrutura(L, bw, h, hd, a, ak, Lc, nN1, nN4, nN5) {
+        function desenharEstruturaNBR(L, bw, h, hd, a, ak, Lc, nN1, nN4, nN5, Vsd) {
             const canvas = document.getElementById('gerberCanvas');
+            if (!canvas) return;
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            const scale = 2.6; // px por cm
-            const ox = 130;    // Face do pilar X
-            const oy = 70;     // Topo da viga Y
+            // Definição de escala e limites de desenho
+            const scaleX = 2.8; // px por cm
+            const scaleY = 3.2; // px por cm
+            
+            const origX = 80;
+            const origY = 60; // Topo contínuo da viga
 
-            // Calculo de dimensoes em pixels
-            const h_px = h * scale;
-            const hd_px = hd * scale;
-            const ak_px = ak * scale;
-            const a_px = a * scale;
-            const Lc_px = Lc * scale;
+            const wNib = ak * scaleX;
+            const hNib = hd * scaleY;
+            const hBeam = h * scaleY;
+            const wMain = 380; // Comprimento estendido da viga principal no desenho
 
-            // Niveis Y chave
-            const y_top = oy;
-            const y_dente_bot = oy + hd_px; // Intradorso do dente Gerber
-            const y_viga_bot = oy + h_px;   // Intradorso do corpo da viga
-            const neo_h = 10;                // Espessura Neoprene em px
-            const y_consolo_top = y_dente_bot + neo_h; // Face sup. do consolo
+            const x0 = origX;
+            const yTop = origY;
+            const xNibEnd = x0 + wNib;
+            const xBeamEnd = xNibEnd + wMain;
+            const yNibBot = yTop + hNib;
+            const yBeamBot = yTop + hBeam;
 
-            // 1. DESENHO DO PILAR
+            // 1. DESENHO DO CONSOLO DO PILAR E NEOPRENE (Apoio Inferior do Dente)
+            const padW = a * scaleX;
+            const padH = 14;
+            const padX = x0 + 15;
+            const padY = yNibBot;
+
+            // Consolo em Concreto
             ctx.fillStyle = "#334155";
-            ctx.strokeStyle = "#475569";
-            ctx.lineWidth = 2;
-            
-            // Corpo do Pilar
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.5;
+
             ctx.beginPath();
-            ctx.rect(ox - 70, 30, 70, 350);
+            ctx.moveTo(padX - 25, padY + padH);
+            ctx.lineTo(padX + padW + 35, padY + padH);
+            ctx.lineTo(padX + padW + 35, padY + padH + 110);
+            ctx.lineTo(padX - 25, padY + padH + 110);
+            ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = "#94a3b8";
-            ctx.font = "bold 12px Inter, sans-serif";
-            ctx.fillText("PILAR", ox - 55, 55);
 
-            // 2. DESENHO DO CONSOLO DO PILAR (Abaixo do Dente Gerber)
+            // Aparelho de Apoio em Neoprene (Laranja)
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(padX, padY, padW, padH);
+            ctx.strokeStyle = "#d97706";
+            ctx.strokeRect(padX, padY, padW, padH);
+
+            // Reação do Apoio (Fd / Vsd)
+            const arrowX = padX + padW / 2;
+            const arrowYBot = padY + padH + 50;
+            const arrowYTop = padY + padH + 4;
+
+            ctx.strokeStyle = "#ef4444";
+            ctx.fillStyle = "#ef4444";
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(ox, y_consolo_top);
-            ctx.lineTo(ox + Lc_px, y_consolo_top);
-            ctx.lineTo(ox + Lc_px, y_consolo_top + 20);
-            ctx.lineTo(ox, y_consolo_top + 80);
-            ctx.closePath();
-            ctx.fillStyle = "#475569";
-            ctx.fill();
-            ctx.strokeStyle = "#94a3b8";
-            ctx.lineWidth = 2;
+            ctx.moveTo(arrowX, arrowYBot);
+            ctx.lineTo(arrowX, arrowYTop);
             ctx.stroke();
 
-            // Texto Consolo
-            ctx.fillStyle = "#cbd5e1";
-            ctx.font = "11px Inter, sans-serif";
-            ctx.fillText("Consolo", ox + 15, y_consolo_top + 45);
-
-            // 3. PLACA DE NEOPRENE (Entre Consolo e Dente Gerber)
-            const neo_x = ox + 12;
-            ctx.fillStyle = "#ef4444"; // Vermelho Neoprene
-            ctx.fillRect(neo_x, y_dente_bot, a_px, neo_h);
-            ctx.strokeStyle = "#b91c1c";
-            ctx.strokeRect(neo_x, y_dente_bot, a_px, neo_h);
-
-            // 4. VIGA GERBER (Corpo e Dente)
-            const viga_x = ox + 6; // Junta de dilatação (6px)
-            
+            // Ponta da Seta
             ctx.beginPath();
-            // Dente Gerber e corpo da viga
-            ctx.moveTo(viga_x, y_top); // Topo esquerdo dente
-            ctx.lineTo(viga_x + ak_px, y_top); // Topo dente ate reentrancia
-            ctx.lineTo(viga_x + 500, y_top); // Topo da viga principal
-            ctx.lineTo(viga_x + 500, y_viga_bot); // Fim da viga (seccionado)
-            ctx.lineTo(viga_x + ak_px, y_viga_bot); // Intradorso viga principal
-            ctx.lineTo(viga_x + ak_px, y_dente_bot); // Degrau da reentrancia (subida)
-            ctx.lineTo(viga_x, y_dente_bot); // Intradorso dente Gerber (apoia no neoprene)
+            ctx.moveTo(arrowX - 6, arrowYTop + 10);
+            ctx.lineTo(arrowX, arrowYTop);
+            ctx.lineTo(arrowX + 6, arrowYTop + 10);
             ctx.closePath();
-
-            ctx.fillStyle = "#0f172a";
             ctx.fill();
-            ctx.strokeStyle = "#f59e0b"; // Borda dourada/ambar
+
+            ctx.font = "bold 13px Inter, sans-serif";
+            ctx.fillText(`F_d = ${Vsd.toFixed(1)} kN`, arrowX + 12, arrowYBot - 15);
+
+            // 2. CONTORNO EM CONCRETO DA VIGA GERBER (TOPO CONTINUO)
+            ctx.fillStyle = "#1e293b";
+            ctx.strokeStyle = "#38bdf8";
             ctx.lineWidth = 2.5;
+
+            ctx.beginPath();
+            ctx.moveTo(x0, yTop); // Topo esquerdo
+            ctx.lineTo(xBeamEnd, yTop); // Topo contínuo plano
+            ctx.lineTo(xBeamEnd, yBeamBot); // Extremidade viga
+            ctx.lineTo(xNibEnd, yBeamBot); // Base inferior viga principal
+            ctx.lineTo(xNibEnd, yNibBot); // Canto reentrante (passo vertical subindo)
+            ctx.lineTo(x0, yNibBot); // Base do dente Gerber
+            ctx.closePath();
+            ctx.fill();
             ctx.stroke();
 
-            // 5. ARMADURAS (REBARS)
+            // 3. MODELO BIELA-TIRANTE (NBR 6118 FIGURA 22.6)
+            const xSusp = xNibEnd + 35; // Posição dos estribos de suspensão
+            const yTirante = yTop + 25; // Tirante horizontal Rsd na parte superior
+            const yTiranteBot = yBeamBot - 20; // Tirante inferior flexão
 
-            // N1 - Flexao Principal (Inferior na viga) - Amarelo
-            const cov = 8; // Cobrimento visual px
+            // Biela Inclinada de Compressão (Linhas tracejadas magenta/rosa)
+            ctx.strokeStyle = "rgba(236, 72, 153, 0.7)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+
+            for (let i = -15; i <= 15; i += 7) {
+                ctx.beginPath();
+                ctx.moveTo(arrowX + i, yNibBot - 5);
+                ctx.lineTo(xSusp + i, yTirante);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Rótulo Biela Inclinada
+            ctx.fillStyle = "#ec4899";
+            ctx.font = "italic 11px Inter, sans-serif";
+            ctx.fillText("Biela de Compressão", (arrowX + xSusp) / 2 - 35, (yNibBot + yTirante) / 2 + 15);
+
+            // 4. DETALHAMENTO DAS ARMADURAS
+            // Tirante Horizontal Dente N4 (Verde - NBR Fig 22.6 Rsd)
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x0 + 12, yTirante);
+            ctx.lineTo(xSusp + 90, yTirante);
+            ctx.stroke();
+
+            // Seta/Texto Rsd
+            ctx.fillStyle = "#10b981";
+            ctx.font = "bold 12px Inter, sans-serif";
+            ctx.fillText("R_sd (Tirante N4)", xSusp + 30, yTirante - 8);
+
+            // Armadura de Suspensão N5 (Púrpura - Estribos verticais no canto reentrante)
+            ctx.strokeStyle = "#a855f7";
+            ctx.lineWidth = 2.5;
+            for (let k = 0; k < 4; k++) {
+                const xSt = xNibEnd + 10 + k * 14;
+                ctx.beginPath();
+                ctx.moveTo(xSt, yTop + 12);
+                ctx.lineTo(xSt, yBeamBot - 12);
+                ctx.stroke();
+
+                // Setas indicativas de tração na suspensão
+                ctx.fillStyle = "#a855f7";
+                ctx.beginPath();
+                ctx.moveTo(xSt - 3, yTop + 35);
+                ctx.lineTo(xSt, yTop + 25);
+                ctx.lineTo(xSt + 3, yTop + 35);
+                ctx.fill();
+            }
+            ctx.fillText("Suspensão N5", xNibEnd + 10, yBeamBot + 25);
+
+            // Armadura Longitudinal Inferior N1 (Laranja - Flexão)
             ctx.strokeStyle = "#f59e0b";
             ctx.lineWidth = 3.5;
             ctx.beginPath();
-            // Dobra de ancoragem na reentrancia
-            ctx.moveTo(viga_x + ak_px + cov, y_dente_bot + cov);
-            ctx.lineTo(viga_x + ak_px + cov, y_viga_bot - cov);
-            ctx.lineTo(viga_x + 490, y_viga_bot - cov);
+            ctx.moveTo(xNibEnd + 10, yTiranteBot);
+            ctx.lineTo(xBeamEnd - 10, yTiranteBot);
             ctx.stroke();
 
-            // N2 - Porta-Estribos Superior - Azul
-            ctx.strokeStyle = "#3b82f6";
-            ctx.lineWidth = 2.5;
+            // Reforço Diagonal 45° N6 no Canto Reentrante (Vermelho)
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(viga_x + cov, y_top + cov);
-            ctx.lineTo(viga_x + 490, y_top + cov);
+            ctx.moveTo(xNibEnd - 20, yNibBot + 20);
+            ctx.lineTo(xNibEnd + 20, yNibBot - 20);
             ctx.stroke();
 
-            // N4 - Tirantes Horizontais Dente Gerber - Verde
-            ctx.strokeStyle = "#10b981";
-            ctx.lineWidth = 2.5;
-            const n4_h = (hd_px - 2 * cov) / 3;
-            for (let i = 0; i < Math.min(nN4, 3); i++) {
-                ctx.beginPath();
-                ctx.strokeRect(viga_x + cov, y_top + cov + (i * n4_h), ak_px - (2 * cov), n4_h - 2);
-            }
-
-            // N5 - Estribos de Suspensao na Reentrancia - Roxo
-            ctx.strokeStyle = "#a855f7";
-            ctx.lineWidth = 2.5;
-            for (let i = 0; i < Math.min(nN5, 4); i++) {
-                const sx = viga_x + ak_px + cov + 4 + (i * 12);
-                ctx.beginPath();
-                ctx.moveTo(sx, y_top + cov);
-                ctx.lineTo(sx, y_viga_bot - cov);
-                ctx.stroke();
-            }
-
-            // N6 - Reforco Diagonal 45° Canto Reentrante - Vermelho
-            ctx.strokeStyle = "#dc2626";
-            ctx.lineWidth = 2.5;
-            const rx = viga_x + ak_px;
-            const ry = y_dente_bot;
-            ctx.beginPath();
-            ctx.moveTo(rx - 20, ry + 20);
-            ctx.lineTo(rx + 25, ry - 25);
-            ctx.stroke();
-
-            // N3 - Estribos Correntes da Viga - Cinza
-            ctx.strokeStyle = "#64748b";
-            ctx.lineWidth = 1.5;
-            for (let sx = viga_x + ak_px + 60; sx < viga_x + 480; sx += 35) {
-                ctx.beginPath();
-                ctx.moveTo(sx, y_top + cov);
-                ctx.lineTo(sx, y_viga_bot - cov);
-                ctx.stroke();
-            }
-
-            // 6. TEXTOS, ROTULOS E LINHAS DE CHAMADA
-            ctx.fillStyle = "#ffffff";
+            // 5. COTAS E INDICAÇÕES DE GEOMETRIA (NBR 6118)
+            ctx.strokeStyle = "#94a3b8";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
             ctx.font = "11px Inter, sans-serif";
 
-            // Rotulos de Armaduras
-            ctx.fillStyle = "#10b981";
-            ctx.fillText("N4 (Tirantes Gerber)", viga_x + 10, y_top - 12);
-            
-            ctx.fillStyle = "#a855f7";
-            ctx.fillText("N5 (Suspensao)", viga_x + ak_px + 10, y_top - 12);
-            
+            // Cota d (Dente)
+            ctx.beginPath();
+            ctx.moveTo(x0 - 25, yTop);
+            ctx.lineTo(x0 - 25, yNibBot);
+            ctx.moveTo(x0 - 30, yTop); ctx.lineTo(x0 - 20, yTop);
+            ctx.moveTo(x0 - 30, yNibBot); ctx.lineTo(x0 - 20, yNibBot);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(x0 - 32, (yTop + yNibBot) / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = "center";
+            ctx.fillText(`h_d = ${hd} cm`, 0, 0);
+            ctx.restore();
+
+            // Cota d_viga (Altura Total Viga)
+            ctx.beginPath();
+            ctx.moveTo(xBeamEnd + 25, yTop);
+            ctx.lineTo(xBeamEnd + 25, yBeamBot);
+            ctx.moveTo(xBeamEnd + 20, yTop); ctx.lineTo(xBeamEnd + 30, yTop);
+            ctx.moveTo(xBeamEnd + 20, yBeamBot); ctx.lineTo(xBeamEnd + 30, yBeamBot);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(xBeamEnd + 38, (yTop + yBeamBot) / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.textAlign = "center";
+            ctx.fillText(`h = ${h} cm`, 0, 0);
+            ctx.restore();
+
+            // Legenda das Seções A-A e B-B
+            ctx.strokeStyle = "#f59e0b";
+            ctx.setLineDash([4, 4]);
+
+            // Linha Seção A-A (Viga)
+            ctx.beginPath();
+            ctx.moveTo(xBeamEnd - 80, yTop - 15);
+            ctx.lineTo(xBeamEnd - 80, yBeamBot + 15);
+            ctx.stroke();
             ctx.fillStyle = "#f59e0b";
-            ctx.fillText("N1 (Armadura Flexao)", viga_x + ak_px + 120, y_viga_bot + 22);
+            ctx.fillText("A", xBeamEnd - 84, yTop - 20);
+            ctx.fillText("A", xBeamEnd - 84, yBeamBot + 30);
 
-            ctx.fillStyle = "#ef4444";
-            ctx.fillText("Placa Neoprene", neo_x - 10, y_dente_bot + neo_h + 25);
-
-            ctx.fillStyle = "#dc2626";
-            ctx.fillText("N6 (45° Canto)", rx + 15, ry + 28);
-
-            // Linha de chamada Neoprene
-            ctx.strokeStyle = "#ef4444";
-            ctx.lineWidth = 1;
+            // Linha Seção B-B (Dente)
             ctx.beginPath();
-            ctx.moveTo(neo_x + 10, y_dente_bot + neo_h + 12);
-            ctx.lineTo(neo_x + 10, y_dente_bot + 4);
+            ctx.moveTo(x0 + 60, yTop - 15);
+            ctx.lineTo(x0 + 60, yNibBot + 15);
             ctx.stroke();
+            ctx.fillStyle = "#10b981";
+            ctx.fillText("B", x0 + 56, yTop - 20);
+            ctx.fillText("B", x0 + 56, yNibBot + 30);
 
-            // Cota ak
-            ctx.strokeStyle = "#94a3b8";
-            ctx.lineWidth = 1;
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath();
-            ctx.moveTo(viga_x, y_dente_bot + 35);
-            ctx.lineTo(viga_x + ak_px, y_dente_bot + 35);
-            ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText(`ak = ${ak} cm`, viga_x + (ak_px / 2) - 18, y_dente_bot + 50);
         }
 
-        // Evento Inicial ao Carregar Página
+        function desenharSecaoTransversal(bw, h, hd, cnom, nN1, bitolaN1, nN4, nN5) {
+            const canvas = document.getElementById('secaoCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const maxH = Math.max(h, hd);
+            const scale = Math.min(220 / maxH, 2.8); // px por cm
+            const cnomMm = Math.round(cnom * 10);
+            
+            // ==========================================
+            // SEÇÃO A-A (Viga Principal)
+            // ==========================================
+            const secAX = 190;
+            const secAY = 200;
+            const widthA = bw * scale;
+            const heightA = h * scale;
+            const rectAX = secAX - widthA / 2;
+            const rectAY = secAY - heightA / 2;
+            const cnomPx = cnom * scale;
+
+            // Fundo Concreto Viga Principal
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(rectAX, rectAY, widthA, heightA);
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(rectAX, rectAY, widthA, heightA);
+
+            // Estribo N3 (Viga Principal)
+            const estriboAX = rectAX + cnomPx;
+            const estriboAY = rectAY + cnomPx;
+            const estriboAW = widthA - 2 * cnomPx;
+            const estriboAH = heightA - 2 * cnomPx;
+
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(estriboAX, estriboAY, estriboAW, estriboAH, 6);
+            } else {
+                ctx.rect(estriboAX, estriboAY, estriboAW, estriboAH);
+            }
+            ctx.stroke();
+
+            // Ganchos do estribo no topo
+            ctx.beginPath();
+            ctx.moveTo(estriboAX + 6, estriboAY);
+            ctx.lineTo(estriboAX + 16, estriboAY + 12);
+            ctx.moveTo(estriboAX + estriboAW - 6, estriboAY);
+            ctx.lineTo(estriboAX + estriboAW - 16, estriboAY + 12);
+            ctx.stroke();
+
+            // Armaduras Longitudinais Superiores N2 (Porta-Estribos - Azul)
+            ctx.fillStyle = "#3b82f6";
+            const rN2 = 5;
+            ctx.beginPath();
+            ctx.arc(estriboAX + 8, estriboAY + 8, rN2, 0, 2 * Math.PI);
+            ctx.arc(estriboAX + estriboAW - 8, estriboAY + 8, rN2, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Armaduras Longitudinais Inferiores N1 por Fiadas (NBR 6118 Item 18.2.2 - Laranja)
+            ctx.fillStyle = "#f59e0b";
+            const phiN1_cm = bitolaN1 / 10;
+            const phiEst_cm = 0.63;
+            const ah_min = Math.max(2.0, phiN1_cm, 2.28); // NBR 6118: max(2cm, phi, 1.2*dmax)
+            const av_min = Math.max(2.0, phiN1_cm, 1.9);  // NBR 6118: max(2cm, phi, dmax)
+
+            const bw_util_cm = bw - (2 * cnom) - (2 * phiEst_cm);
+            const nMaxFiada1 = Math.max(2, Math.floor((bw_util_cm + ah_min) / (phiN1_cm + ah_min)));
+
+            const nFiada1 = Math.min(nN1, nMaxFiada1);
+            const nFiada2 = nN1 > nMaxFiada1 ? nN1 - nMaxFiada1 : 0;
+
+            const rN1 = Math.max(4.5, (phiN1_cm / 2) * scale);
+            const posY_fiada1 = estriboAY + estriboAH - rN1 - 4;
+            const posY_fiada2 = posY_fiada1 - (av_min + phiN1_cm) * scale;
+
+            // Desenho da 1ª Fiada
+            const stepFiada1 = nFiada1 > 1 ? (estriboAW - 16) / (nFiada1 - 1) : 0;
+            for (let i = 0; i < nFiada1; i++) {
+                const posX = nFiada1 === 1 ? estriboAX + estriboAW / 2 : estriboAX + 8 + i * stepFiada1;
+                ctx.beginPath();
+                ctx.arc(posX, posY_fiada1, rN1, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+
+            // Desenho da 2ª Fiada (se houver estouro de espaço na 1ª fiada)
+            if (nFiada2 > 0) {
+                const stepFiada2 = nFiada2 > 1 ? (estriboAW - 16) / (nFiada2 - 1) : 0;
+                for (let i = 0; i < nFiada2; i++) {
+                    const posX = nFiada2 === 1 ? estriboAX + estriboAW / 2 : estriboAX + 8 + i * stepFiada2;
+                    ctx.beginPath();
+                    ctx.arc(posX, posY_fiada2, rN1, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+            }
+
+            // Indicação do Cobrimento Nom (cnom) na Seção A-A
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.5;
+
+            // Cota do Cobrimento Inferior A-A
+            ctx.beginPath();
+            ctx.moveTo(rectAX - 10, rectAY + heightA);
+            ctx.lineTo(rectAX - 10, estriboAY + estriboAH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "10px Inter, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(`cnom=${cnomMm}mm`, rectAX - 14, rectAY + heightA - cnomPx / 2 + 3);
+
+            // Título e Cotas Seção A-A
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("SEÇÃO A-A (Viga Principal)", secAX, rectAY - 30);
+
+            ctx.font = "11px Inter, sans-serif";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText(`bw = ${bw} cm`, secAX, rectAY + heightA + 22);
+
+            ctx.save();
+            ctx.translate(rectAX - 35, secAY);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(`h = ${h} cm`, 0, 0);
+            ctx.restore();
+
+            // Chamadas de Armadura e Cobrimento Seção A-A
+            ctx.fillStyle = "#3b82f6";
+            ctx.fillText(`2 N2 Φ10.0 (Porta-Estribo)`, secAX + widthA / 2 + 75, rectAY + 15);
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText(`N3 Φ6.3 c/15 (Estribo)`, secAX + widthA / 2 + 75, secAY - 10);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillText(`c_nom = ${cnomMm} mm (Cobrimento)`, secAX + widthA / 2 + 75, secAY + 10);
+            
+            ctx.fillStyle = "#f59e0b";
+            if (nFiada2 > 0) {
+                ctx.fillText(`${nN1} N1 Φ${bitolaN1.toFixed(1)} (${nFiada1} na 1ª / ${nFiada2} na 2ª fiada)`, secAX + widthA / 2 + 75, rectAY + heightA - 10);
+            } else {
+                ctx.fillText(`${nN1} N1 Φ${bitolaN1.toFixed(1)} (1ª Fiada - NBR 6118)`, secAX + widthA / 2 + 75, rectAY + heightA - 10);
+            }
+
+            // Linhas de chamada
+            ctx.strokeStyle = "rgba(255,255,255,0.3)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(estriboAX + estriboAW - 8, estriboAY + 8);
+            ctx.lineTo(secAX + widthA / 2 + 10, rectAY + 12);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(estriboAX + estriboAW, secAY);
+            ctx.lineTo(secAX + widthA / 2 + 10, secAY - 13);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(rectAX + cnomPx / 2, rectAY + heightA - cnomPx / 2);
+            ctx.lineTo(secAX + widthA / 2 + 10, secAY + 7);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(estriboAX + estriboAW - 8, estriboAY + estriboAH - 8);
+            ctx.lineTo(secAX + widthA / 2 + 10, rectAY + heightA - 14);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+
+            // ==========================================
+            // SEÇÃO B-B (Dente Gerber)
+            // ==========================================
+            const secBX = 570;
+            const secBY = 200;
+            const widthB = bw * scale;
+            const heightB = hd * scale;
+            const rectBX = secBX - widthB / 2;
+            const rectBY = secBY - heightB / 2;
+
+            // Fundo Concreto Dente Gerber
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(rectBX, rectBY, widthB, heightB);
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(rectBX, rectBY, widthB, heightB);
+
+            // Estribo/Grampo Dente Gerber N4 - Linha verde
+            const estriboBX = rectBX + cnomPx;
+            const estriboBY = rectBY + cnomPx;
+            const estriboBW = widthB - 2 * cnomPx;
+            const estriboBH = heightB - 2 * cnomPx;
+
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(estriboBX, estriboBY, estriboBW, estriboBH, 6);
+            } else {
+                ctx.rect(estriboBX, estriboBY, estriboBW, estriboBH);
+            }
+            ctx.stroke();
+
+            // Armaduras do Tirante Gerber N4 (Verde - Topo e Camadas)
+            ctx.fillStyle = "#10b981";
+            const rN4 = 5;
+            const layersN4 = Math.min(3, Math.ceil(nN4 / 2));
+            for (let layer = 0; layer < layersN4; layer++) {
+                const yLayer = estriboBY + 8 + layer * 14;
+                ctx.beginPath();
+                ctx.arc(estriboBX + 8, yLayer, rN4, 0, 2 * Math.PI);
+                ctx.arc(estriboBX + estriboBW - 8, yLayer, rN4, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+
+            // Armaduras de Canto Inferior (Montagem Inf.)
+            ctx.fillStyle = "#3b82f6";
+            ctx.beginPath();
+            ctx.arc(estriboBX + 8, estriboBY + estriboBH - 8, 4, 0, 2 * Math.PI);
+            ctx.arc(estriboBX + estriboBW - 8, estriboBY + estriboBH - 8, 4, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Indicação do Cobrimento Nom (cnom) na Seção B-B
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 1.5;
+
+            // Cota do Cobrimento Inferior B-B
+            ctx.beginPath();
+            ctx.moveTo(rectBX - 10, rectBY + heightB);
+            ctx.lineTo(rectBX - 10, estriboBY + estriboBH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "10px Inter, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(`cnom=${cnomMm}mm`, rectBX - 14, rectBY + heightB - cnomPx / 2 + 3);
+
+            // Título e Cotas Seção B-B
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("SEÇÃO B-B (Dente Gerber)", secBX, rectBY - 30);
+
+            ctx.font = "11px Inter, sans-serif";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText(`bw = ${bw} cm`, secBX, rectBY + heightB + 22);
+
+            ctx.save();
+            ctx.translate(rectBX - 35, secBY);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(`hd = ${hd} cm`, 0, 0);
+            ctx.restore();
+
+            // Chamadas de Armadura e Cobrimento Seção B-B
+            ctx.fillStyle = "#10b981";
+            ctx.fillText(`${nN4} N4 Φ10.0 (Tirante Gerber)`, secBX + widthB / 2 + 75, rectBY + 15);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillText(`c_nom = ${cnomMm} mm (Cobrimento)`, secBX + widthB / 2 + 75, rectBY + heightB / 2);
+            ctx.fillStyle = "#3b82f6";
+            ctx.fillText(`2 Φ8.0 (Montagem Inf.)`, secBX + widthB / 2 + 75, rectBY + heightB - 10);
+
+            // Linhas de chamada
+            ctx.strokeStyle = "rgba(255,255,255,0.3)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(estriboBX + estriboBW - 8, estriboBY + 8);
+            ctx.lineTo(secBX + widthB / 2 + 10, rectBY + 12);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(rectBX + cnomPx / 2, rectBY + heightB - cnomPx / 2);
+            ctx.lineTo(secBX + widthB / 2 + 10, rectBY + heightB / 2 - 3);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(estriboBX + estriboBW - 8, estriboBY + estriboBH - 8);
+            ctx.lineTo(secBX + widthB / 2 + 10, rectBY + heightB - 14);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
         window.onload = function() {
             calcular();
         };
